@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brochure institutionnelle — ELTE TRAINING ET SERVICES (ETS)</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  @media print{
+    .no-print{display:none!important}
+    body{background:#fff}
+    section{padding:24px 0}
+  }
+  .brochure-cover{
+    background:linear-gradient(135deg,var(--navy-900),var(--blue-700));color:#fff;border-radius:var(--radius);
+    padding:56px 40px;text-align:center;margin-bottom:40px;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header no-print">
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">ETS</span>
+      <span>ELTE TRAINING<br><small>ET SERVICES — FDFP</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="entreprise.html">Entreprise</a>
+      <a href="formations.html">Formations</a>
+      <a href="entreprises.html">Entreprises</a>
+      <a href="elearning.html">E-learning</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="btn btn-gold btn-sm" onclick="window.print()">⬇ Télécharger en PDF</button>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section>
+  <div class="container" style="max-width:820px">
+    <div class="brochure-cover">
+      <span class="eyebrow" style="background:rgba(226,165,58,.2)">Brochure institutionnelle</span>
+      <h1 style="color:#fff;margin:14px 0 6px">ELTE TRAINING ET SERVICES (ETS)</h1>
+      <p style="color:rgba(255,255,255,.85)">Cabinet d'ingénierie de formation et d'étude agréé par le FDFP</p>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <h3>Qui sommes-nous ?</h3>
+      <p style="margin-top:10px">ETS est un cabinet spécialisé en formation professionnelle et continue, développement du capital humain et accompagnement des organisations, combinant expertise locale et standards internationaux.</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:24px">
+      <div class="card">
+        <h3>Notre vision</h3>
+        <p style="margin-top:10px;font-size:.92rem">Contribuer à la modernisation des institutions ivoiriennes grâce à des formations adaptées, alignées sur les standards nationaux et internationaux, avec des résultats mesurables.</p>
+      </div>
+      <div class="card">
+        <h3>Nos objectifs</h3>
+        <ul style="margin-top:10px">
+          <li>Répondre aux besoins de formation des entreprises</li>
+          <li>Former un capital humain compétitif</li>
+          <li>Améliorer la productivité nationale</li>
+          <li>Innover pédagogiquement</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <h3>Nos 4 pôles d'expertise</h3>
+      <div class="grid grid-4" style="margin-top:16px;gap:14px">
+        <div><div class="icon-box">🔧</div><p style="font-size:.85rem;font-weight:600;margin-top:6px">Technique & Infrastructure</p></div>
+        <div><div class="icon-box">💻</div><p style="font-size:.85rem;font-weight:600;margin-top:6px">Transformation digitale</p></div>
+        <div><div class="icon-box">📊</div><p style="font-size:.85rem;font-weight:600;margin-top:6px">Performance entreprise</p></div>
+        <div><div class="icon-box">🌍</div><p style="font-size:.85rem;font-weight:600;margin-top:6px">Communication</p></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <h3>Notre méthodologie en 4 étapes</h3>
+      <ol style="margin-top:12px;padding-left:20px;font-size:.92rem;line-height:2">
+        <li>Phase préparatoire — analyse, cadrage, objectifs</li>
+        <li>Phase terrain — enquêtes, interviews, focus groups</li>
+        <li>Analyse et validation — écarts, recommandations</li>
+        <li>Valorisation — rapports, synthèses, décisions</li>
+      </ol>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;background:var(--gold-100);border:none">
+      <h3>Projet phare</h3>
+      <p style="margin-top:10px"><b>Formation en fibre optique (FTTH)</b> — réalisée pour l'Agence Emploi Jeunes, pour former des jeunes aux métiers du numérique.</p>
+    </div>
+
+    <div class="card text-center">
+      <h3>Contactez-nous</h3>
+      <p style="margin:10px 0" data-config="adresse"></p>
+      <p><a data-config-href="telephone" data-config="telephone" style="color:var(--blue-500);font-weight:600"></a> · <a data-config-href="email" data-config="email" style="color:var(--blue-500);font-weight:600"></a></p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer no-print">
+  <div class="container footer-bottom">© <span class="js-year"></span> ELTE TRAINING ET SERVICES (ETS) — Tous droits réservés.</div>
+</footer>
+
+<script src="assets/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace administrateur — ETS</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  body{background:var(--gray-50)}
+  .admin-table{width:100%;border-collapse:collapse;background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)}
+  .admin-table th,.admin-table td{padding:12px 16px;text-align:left;font-size:.86rem;border-bottom:1px solid var(--gray-100)}
+  .admin-table th{background:var(--navy-900);color:#fff;font-family:var(--font-head);font-weight:600}
+  .admin-table tr:hover td{background:var(--blue-100)}
+  .table-wrap{overflow-x:auto}
+  .tabs{display:flex;gap:8px;margin:30px 0 16px;flex-wrap:wrap}
+  .tab-btn{padding:10px 18px;border-radius:8px;font-weight:600;font-size:.88rem;background:var(--white);border:1.5px solid var(--gray-300)}
+  .tab-btn.active{background:var(--navy-900);color:#fff;border-color:var(--navy-900)}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+  .empty-state{padding:40px;text-align:center;color:var(--gray-500);background:var(--white);border-radius:var(--radius)}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">ETS</span>
+      <span>ELTE TRAINING<br><small>ET SERVICES — FDFP</small></span>
+    </a>
+    <nav class="nav-links"><a href="index.html">← Retour au site</a></nav>
+  </div>
+</header>
+
+<div id="gateView" class="container" style="max-width:420px;padding-top:80px">
+  <div class="form-card">
+    <span class="demo-tag" id="gateTag">Démo — accès local uniquement</span>
+    <h3 style="margin:14px 0 6px">Accès administrateur</h3>
+    <p class="form-note" style="margin-bottom:20px" id="gateNote">Ce back-office est une démonstration côté client (données stockées dans votre navigateur). Connectez Supabase (voir README) pour un accès sécurisé par email/mot de passe et des données partagées entre votre équipe.</p>
+
+    <div class="alert alert-error" id="pinError">Code incorrect. (Démo : ets2026)</div>
+    <form id="gateForm">
+      <div class="form-group"><label>Code d'accès</label><input type="password" id="pin" placeholder="Indice : ets2026" required></div>
+      <button class="btn btn-gold btn-block" type="submit">Entrer</button>
+    </form>
+
+    <div class="alert alert-error" id="authError">Email ou mot de passe incorrect.</div>
+    <form id="authForm" style="display:none">
+      <div class="form-group"><label>Email administrateur</label><input type="email" id="authEmail" required></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" id="authPassword" required></div>
+      <button class="btn btn-gold btn-block" type="submit">Se connecter</button>
+    </form>
+  </div>
+</div>
+
+<div id="dashView" class="container" style="display:none;padding-top:40px;padding-bottom:60px">
+  <h1 style="margin-bottom:6px">Tableau de bord — CRM</h1>
+  <p style="color:var(--gray-500);margin-bottom:20px">Vue d'ensemble des inscriptions, devis et contacts collectés depuis le site.</p>
+
+  <div class="grid grid-4" style="margin-bottom:10px">
+    <div class="stat-tile"><div class="num" id="kpiInscriptions">0</div><div class="lbl">Inscriptions</div></div>
+    <div class="stat-tile"><div class="num" id="kpiRevenu">0</div><div class="lbl">Revenu potentiel estimé</div></div>
+    <div class="stat-tile"><div class="num" id="kpiDevis">0</div><div class="lbl">Demandes de devis</div></div>
+    <div class="stat-tile"><div class="num" id="kpiClients">0</div><div class="lbl">Clients uniques</div></div>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <h3>Formations les plus demandées</h3>
+    <div id="topFormations" style="margin-top:14px"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="inscriptions">Inscriptions</button>
+    <button class="tab-btn" data-tab="devis">Demandes de devis</button>
+    <button class="tab-btn" data-tab="contacts">Messages de contact</button>
+    <button class="tab-btn" data-tab="newsletter">Newsletter</button>
+  </div>
+
+  <div class="tab-panel active" id="panel-inscriptions">
+    <div class="table-wrap"><table class="admin-table"><thead><tr>
+      <th>Réf.</th><th>Date</th><th>Nom</th><th>Formation</th><th>Contact</th><th>Statut</th>
+    </tr></thead><tbody id="tblInscriptions"></tbody></table></div>
+  </div>
+  <div class="tab-panel" id="panel-devis">
+    <div class="table-wrap"><table class="admin-table"><thead><tr>
+      <th>Réf.</th><th>Date</th><th>Entreprise</th><th>Domaine</th><th>Contact</th><th>Besoin</th>
+    </tr></thead><tbody id="tblDevis"></tbody></table></div>
+  </div>
+  <div class="tab-panel" id="panel-contacts">
+    <div class="table-wrap"><table class="admin-table"><thead><tr>
+      <th>Réf.</th><th>Date</th><th>Nom</th><th>Email</th><th>Sujet</th><th>Message</th>
+    </tr></thead><tbody id="tblContacts"></tbody></table></div>
+  </div>
+  <div class="tab-panel" id="panel-newsletter">
+    <div class="table-wrap"><table class="admin-table"><thead><tr><th>Email inscrit à la newsletter</th></tr></thead><tbody id="tblNewsletter"></tbody></table></div>
+  </div>
+
+  <div class="card" style="margin-top:30px;background:var(--blue-100);border:none" id="nextStepsCard">
+    <h3>Prochaine étape : automatiser pour de vrai</h3>
+    <p style="margin-top:8px">Cette démo montre le flux de données. En production, on branche : emails automatiques (confirmation, relance), génération de factures, paiement en ligne (CinetPay, Stripe), et une vraie base de données partagée entre vous et vos équipes.</p>
+  </div>
+
+  <button class="btn btn-ghost" id="logoutBtn" style="margin-top:20px">Se déconnecter</button>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/store.js"></script>
+<script>
+  const usingSupabase = typeof ETS_BACKEND_READY !== 'undefined' && ETS_BACKEND_READY;
+
+  function showDash(){
+    document.getElementById('gateView').style.display = 'none';
+    document.getElementById('dashView').style.display = 'block';
+    loadDashboard();
+  }
+
+  if(usingSupabase){
+    // Mode production : connexion Supabase Auth (email + mot de passe admin)
+    document.getElementById('gateTag').textContent = 'Backend connecté';
+    document.getElementById('gateNote').textContent = "Connectez-vous avec le compte administrateur créé dans Supabase (Authentication > Users).";
+    document.getElementById('gateForm').style.display = 'none';
+    document.getElementById('authForm').style.display = 'block';
+    document.getElementById('nextStepsCard').style.display = 'none';
+
+    document.getElementById('authForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value;
+      const password = document.getElementById('authPassword').value;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if(error){
+        document.getElementById('authError').classList.add('show');
+      } else {
+        document.getElementById('authError').classList.remove('show');
+        showDash();
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      document.getElementById('dashView').style.display = 'none';
+      document.getElementById('gateView').style.display = 'block';
+    });
+
+    // Session déjà active (ex: page rechargée) ?
+    supabaseClient.auth.getSession().then(({ data }) => { if(data.session) showDash(); });
+
+  } else {
+    // Mode démo : code d'accès local (aucune donnée partagée, voir README)
+    document.getElementById('gateForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const pin = document.getElementById('pin').value;
+      if(pin === 'ets2026'){
+        showDash();
+      } else {
+        document.getElementById('pinError').classList.add('show');
+      }
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      document.getElementById('dashView').style.display = 'none';
+      document.getElementById('gateView').style.display = 'block';
+    });
+  }
+
+  function row(cells){ return '<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>'; }
+
+  async function loadDashboard(){
+    const [inscriptions, devis, contacts, newsletter] = await Promise.all([
+      ETS_STORE.getInscriptions(), ETS_STORE.getDevis(), ETS_STORE.getContacts(), ETS_STORE.getNewsletter()
+    ]);
+
+    document.getElementById('kpiInscriptions').textContent = inscriptions.length;
+    const revenu = inscriptions.reduce((s,i) => s + (i.prix||0), 0);
+    document.getElementById('kpiRevenu').textContent = revenu.toLocaleString('fr-FR') + ' F';
+    document.getElementById('kpiDevis').textContent = devis.length;
+    const uniqueClients = new Set([...inscriptions.map(i=>i.email), ...devis.map(d=>d.email)].filter(Boolean));
+    document.getElementById('kpiClients').textContent = uniqueClients.size;
+
+    const counts = {};
+    inscriptions.forEach(i => counts[i.formationTitre] = (counts[i.formationTitre]||0)+1);
+    const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    document.getElementById('topFormations').innerHTML = top.length ? top.map(([titre,n]) => `
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-100);font-size:.9rem">
+        <span>${titre}</span><b>${n} inscription${n>1?'s':''}</b>
+      </div>`).join('') : '<p style="color:var(--gray-500);font-size:.88rem">Aucune donnée pour le moment.</p>';
+
+    document.getElementById('tblInscriptions').innerHTML = inscriptions.length ? inscriptions.map(i => row([
+      i.id, new Date(i.date).toLocaleDateString('fr-FR'), i.nom, i.formationTitre,
+      `${i.email}<br><span style="color:var(--gray-500)">${i.telephone||''}</span>`,
+      `<span class="badge-blue" style="padding:3px 8px;border-radius:6px">${i.statut}</span>`
+    ])).join('') : '';
+    if(!inscriptions.length) document.getElementById('panel-inscriptions').innerHTML = "<div class=\"empty-state\">Aucune inscription pour le moment. Elles apparaîtront ici dès qu'un visiteur s'inscrit à une formation.</div>";
+
+    document.getElementById('tblDevis').innerHTML = devis.map(d => row([
+      d.id, new Date(d.date).toLocaleDateString('fr-FR'), d.entreprise, d.domaine,
+      `${d.contact}<br><span style="color:var(--gray-500)">${d.email}</span>`,
+      (d.besoin||'').slice(0,60) + ((d.besoin||'').length>60?'…':'')
+    ])).join('');
+    if(!devis.length) document.getElementById('panel-devis').innerHTML = '<div class="empty-state">Aucune demande de devis pour le moment.</div>';
+
+    document.getElementById('tblContacts').innerHTML = contacts.map(c => row([
+      c.id, new Date(c.date).toLocaleDateString('fr-FR'), c.nom, c.email, c.sujet,
+      (c.message||'').slice(0,60) + ((c.message||'').length>60?'…':'')
+    ])).join('');
+    if(!contacts.length) document.getElementById('panel-contacts').innerHTML = '<div class="empty-state">Aucun message pour le moment.</div>';
+
+    document.getElementById('tblNewsletter').innerHTML = newsletter.map(e => row([e])).join('');
+    if(!newsletter.length) document.getElementById('panel-newsletter').innerHTML = '<div class="empty-state">Aucun abonné pour le moment.</div>';
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

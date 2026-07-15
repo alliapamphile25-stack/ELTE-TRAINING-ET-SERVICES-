@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — ELTE TRAINING ET SERVICES (ETS)</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">ETS</span>
+      <span>ELTE TRAINING<br><small>ET SERVICES — FDFP</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="entreprise.html">Entreprise</a>
+      <a href="formations.html">Formations</a>
+      <a href="entreprises.html">Entreprises</a>
+      <a href="elearning.html">E-learning</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="contact.html#devis" class="btn btn-ghost btn-sm">Demander un devis</a>
+      <a href="formations.html" class="btn btn-gold btn-sm">Nos formations</a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Accueil</a> / Contact</div>
+    <h1>Parlons de votre projet de formation</h1>
+    <p>Une question, un devis, une inscription ? Notre équipe vous répond rapidement.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="grid grid-3" style="margin-bottom:56px">
+      <div class="card text-center">
+        <div class="icon-box" style="margin:0 auto 18px">📞</div>
+        <h3>Téléphone</h3>
+        <p><a data-config-href="telephone" data-config="telephone" style="color:var(--blue-500);font-weight:600"></a></p>
+      </div>
+      <div class="card text-center">
+        <div class="icon-box" style="margin:0 auto 18px">✉️</div>
+        <h3>Email</h3>
+        <p><a data-config-href="email" data-config="email" style="color:var(--blue-500);font-weight:600"></a></p>
+      </div>
+      <div class="card text-center">
+        <div class="icon-box" style="margin:0 auto 18px">📍</div>
+        <h3>Adresse</h3>
+        <p data-config="adresse"></p>
+      </div>
+    </div>
+
+    <div class="two-col" id="devis" style="align-items:start">
+      <div class="form-card">
+        <div class="alert alert-success" id="contactSuccess">✓ Votre message a bien été envoyé. Nous vous répondrons rapidement.</div>
+        <h3 style="margin-bottom:20px">Envoyer un message</h3>
+        <form id="contactForm">
+          <div class="form-row">
+            <div class="form-group"><label>Nom *</label><input type="text" name="nom" required></div>
+            <div class="form-group"><label>Email *</label><input type="email" name="email" required></div>
+          </div>
+          <div class="form-group"><label>Sujet</label>
+            <select name="sujet">
+              <option>Demande d'information</option>
+              <option>Demande de devis</option>
+              <option>Inscription à une formation</option>
+              <option>Partenariat</option>
+              <option>Autre</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Message *</label><textarea name="message" rows="5" required></textarea></div>
+          <button type="submit" class="btn btn-gold btn-block">Envoyer le message</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="hero-card" style="background:var(--navy-900);margin-bottom:24px">
+          <h3>Besoin d'une réponse rapide ?</h3>
+          <p style="color:rgba(255,255,255,.8);font-size:.92rem;margin-bottom:16px">Contactez-nous directement sur WhatsApp, notre canal le plus réactif.</p>
+          <a data-wa class="btn btn-gold btn-block">💬 Discuter sur WhatsApp</a>
+        </div>
+        <div class="card">
+          <h3>Horaires d'ouverture</h3>
+          <ul class="pill-list">
+            <li>Lundi – Vendredi : 8h00 – 18h00</li>
+            <li>Samedi : 9h00 – 13h00</li>
+            <li>Dimanche : fermé</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <h3>Vous êtes une entreprise ?</h3>
+          <p style="margin-bottom:14px">Accédez directement à notre formulaire de demande de devis dédié aux organisations.</p>
+          <a href="entreprises.html#devis" class="btn btn-navy btn-block">Demande de devis entreprise</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand" style="color:#fff">
+          <span class="brand-mark">ETS</span>
+          <span>ELTE TRAINING<br><small style="color:rgba(255,255,255,.6)">ET SERVICES — FDFP</small></span>
+        </div>
+        <p>Cabinet d'ingénierie de formation et d'étude agréé par le FDFP. Nous développons le capital humain des entreprises et institutions en Côte d'Ivoire et en Afrique de l'Ouest.</p>
+        <div class="social-row">
+          <a href="#" aria-label="LinkedIn">in</a>
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="Instagram">ig</a>
+        </div>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="entreprise.html">L'entreprise</a></li>
+          <li><a href="formations.html">Nos formations</a></li>
+          <li><a href="entreprises.html">Espace entreprises</a></li>
+          <li><a href="blog.html">Actualités</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Ressources</h4>
+        <ul>
+          <li><a href="elearning.html">Espace apprenant</a></li>
+          <li><a href="brochure.html">Brochure institutionnelle</a></li>
+          <li><a href="contact.html">Nous contacter</a></li>
+          <li><a href="admin.html">Espace administrateur</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Restons connectés</h4>
+        <p style="font-size:.85rem;margin-bottom:10px">Recevez nos actualités et nouvelles formations.</p>
+        <form class="newsletter-form js-newsletter">
+          <input type="email" placeholder="Votre email" required>
+          <button class="btn btn-gold btn-sm" type="submit">OK</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">© <span class="js-year"></span> ELTE TRAINING ET SERVICES (ETS) — Tous droits réservés.</div>
+  </div>
+</footer>
+<a class="wa-float" data-wa href="#" aria-label="Contacter sur WhatsApp">💬</a>
+
+<script src="assets/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+  document.getElementById('contactForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const fd = new FormData(this);
+    await ETS_STORE.addContact({ nom: fd.get('nom'), email: fd.get('email'), sujet: fd.get('sujet'), message: fd.get('message') });
+    document.getElementById('contactSuccess').classList.add('show');
+    this.reset();
+    this.style.display = 'none';
+  });
+</script>
+</body>
+</html>

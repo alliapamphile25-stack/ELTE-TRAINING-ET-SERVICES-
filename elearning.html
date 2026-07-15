@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace apprenant — ELTE TRAINING ET SERVICES (ETS)</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">ETS</span>
+      <span>ELTE TRAINING<br><small>ET SERVICES — FDFP</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="entreprise.html">Entreprise</a>
+      <a href="formations.html">Formations</a>
+      <a href="entreprises.html">Entreprises</a>
+      <a href="elearning.html">E-learning</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="contact.html#devis" class="btn btn-ghost btn-sm">Demander un devis</a>
+      <a href="formations.html" class="btn btn-gold btn-sm">Nos formations</a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Accueil</a> / Espace apprenant</div>
+    <h1>Espace apprenant <span class="demo-tag">Bêta</span></h1>
+    <p>Accédez à vos formations, suivez votre progression et téléchargez vos supports.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div id="loginView" class="form-card" style="max-width:460px;margin:0 auto">
+      <div class="alert alert-error" id="loginError">Aucune inscription trouvée avec cet email. Inscrivez-vous d'abord à une formation.</div>
+      <h3 style="margin-bottom:6px">Connexion</h3>
+      <p class="form-note" style="margin-bottom:20px">Utilisez l'adresse email fournie lors de votre inscription à une formation ETS.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Adresse email</label>
+          <input type="email" name="email" required placeholder="vous@exemple.com">
+        </div>
+        <button type="submit" class="btn btn-gold btn-block">Accéder à mon espace</button>
+      </form>
+      <p class="form-note" style="margin-top:18px">Pas encore inscrit ? <a href="formations.html" style="color:var(--blue-500);font-weight:600">Découvrez nos formations</a></p>
+    </div>
+
+    <div id="dashboardView" style="display:none">
+      <div class="grid grid-3" style="margin-bottom:36px">
+        <div class="stat-tile"><div class="num" id="nbFormations">0</div><div class="lbl">Formations suivies</div></div>
+        <div class="stat-tile"><div class="num">-</div><div class="lbl">Espace connecté : <b id="userEmail" style="font-size:.8rem"></b></div></div>
+        <div class="stat-tile"><div class="num" style="font-size:1rem">Certificat en fin de parcours</div><div class="lbl">Attestation ETS</div></div>
+      </div>
+      <div class="grid grid-2" id="myFormations"></div>
+      <div class="card" style="margin-top:30px;background:var(--gold-100);border:none">
+        <h3>🚀 Plateforme e-learning complète — bientôt disponible</h3>
+        <p>Cet espace est une première version. La plateforme complète (vidéos, quiz, certificats téléchargeables, suivi détaillé) fait partie de nos perspectives de développement.</p>
+      </div>
+      <button class="btn btn-ghost" id="logoutBtn" style="margin-top:20px">Se déconnecter</button>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand" style="color:#fff">
+          <span class="brand-mark">ETS</span>
+          <span>ELTE TRAINING<br><small style="color:rgba(255,255,255,.6)">ET SERVICES — FDFP</small></span>
+        </div>
+        <p>Cabinet d'ingénierie de formation et d'étude agréé par le FDFP. Nous développons le capital humain des entreprises et institutions en Côte d'Ivoire et en Afrique de l'Ouest.</p>
+        <div class="social-row">
+          <a href="#" aria-label="LinkedIn">in</a>
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="Instagram">ig</a>
+        </div>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="entreprise.html">L'entreprise</a></li>
+          <li><a href="formations.html">Nos formations</a></li>
+          <li><a href="entreprises.html">Espace entreprises</a></li>
+          <li><a href="blog.html">Actualités</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Ressources</h4>
+        <ul>
+          <li><a href="elearning.html">Espace apprenant</a></li>
+          <li><a href="brochure.html">Brochure institutionnelle</a></li>
+          <li><a href="contact.html">Nous contacter</a></li>
+          <li><a href="admin.html">Espace administrateur</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Restons connectés</h4>
+        <p style="font-size:.85rem;margin-bottom:10px">Recevez nos actualités et nouvelles formations.</p>
+        <form class="newsletter-form js-newsletter">
+          <input type="email" placeholder="Votre email" required>
+          <button class="btn btn-gold btn-sm" type="submit">OK</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">© <span class="js-year"></span> ELTE TRAINING ET SERVICES (ETS) — Tous droits réservés.</div>
+  </div>
+</footer>
+<a class="wa-float" data-wa href="#" aria-label="Contacter sur WhatsApp">💬</a>
+
+<script src="assets/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/formations-data.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+  const loginView = document.getElementById('loginView');
+  const dashboardView = document.getElementById('dashboardView');
+  const SESSION_KEY = 'ets_elearning_session';
+
+  async function showDashboard(email){
+    const inscriptions = await ETS_STORE.findInscriptionsByEmail(email);
+    document.getElementById('userEmail').textContent = email;
+    document.getElementById('nbFormations').textContent = inscriptions.length;
+    document.getElementById('myFormations').innerHTML = inscriptions.map((ins, i) => {
+      const progress = [15, 40, 70, 100][i % 4];
+      return `
+      <div class="card">
+        <div class="formation-tag">Réf. ${ins.id}</div>
+        <h3>${ins.formationTitre}</h3>
+        <div style="background:var(--gray-100);border-radius:999px;height:8px;margin:14px 0;overflow:hidden">
+          <div style="background:linear-gradient(90deg,var(--gold-500),var(--gold-600));height:100%;width:${progress}%"></div>
+        </div>
+        <p style="font-size:.82rem;color:var(--gray-500)">Progression : ${progress}%</p>
+        <p class="form-note" style="margin-top:12px">📄 Support disponible après confirmation de votre inscription par un conseiller.</p>
+      </div>`;
+    }).join('') || '<p style="color:var(--gray-500)">Aucune formation liée à cet email pour le moment.</p>';
+    loginView.style.display = 'none';
+    dashboardView.style.display = 'block';
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = new FormData(e.target).get('email').trim();
+    const found = await ETS_STORE.findInscriptionsByEmail(email);
+    if(found.length === 0){
+      document.getElementById('loginError').classList.add('show');
+      return;
+    }
+    sessionStorage.setItem(SESSION_KEY, email);
+    showDashboard(email);
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    sessionStorage.removeItem(SESSION_KEY);
+    dashboardView.style.display = 'none';
+    loginView.style.display = 'block';
+  });
+
+  const existing = sessionStorage.getItem(SESSION_KEY);
+  if(existing) showDashboard(existing);
+</script>
+</body>
+</html>
