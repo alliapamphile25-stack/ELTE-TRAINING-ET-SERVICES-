@@ -333,6 +333,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;transition:none}
 }
+@media print{
+  .reveal{opacity:1!important;transform:none!important}
+  .mobile-cta-bar,.wa-float{display:none!important}
+}
 
 /* ---------- Mobile sticky CTA bar ---------- */
 .mobile-cta-bar{
