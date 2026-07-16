@@ -65,6 +65,10 @@ create policy "admin_read_devis" on devis for select to authenticated using (tru
 create policy "admin_read_contacts" on contacts for select to authenticated using (true);
 create policy "admin_read_newsletter" on newsletter for select to authenticated using (true);
 
+-- Un admin connecté peut changer le statut d'une inscription
+-- (ex: nouveau -> contacté -> confirmé) depuis le back-office.
+create policy "admin_update_inscriptions" on inscriptions for update to authenticated using (true) with check (true);
+
 -- ------------------------------------------------------------
 -- Fonction dédiée à l'espace apprenant (public) :
 -- un visiteur peut retrouver UNIQUEMENT les inscriptions liées

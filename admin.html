@@ -3,17 +3,70 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Espace administrateur — ETS</title>
+<title>Tableau de bord — ETS</title>
 <link rel="stylesheet" href="assets/css/style.css">
 <style>
   body{background:var(--gray-50)}
+
+  .dash-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+  .dash-top h1{margin-bottom:6px}
+  .dash-top p{color:var(--gray-500)}
+
+  .kpi-card{
+    position:relative;overflow:hidden;background:var(--white);border-radius:var(--radius);
+    padding:22px;box-shadow:var(--shadow-sm);border-left:4px solid var(--accent,var(--gold-500));
+    transition:box-shadow .3s var(--ease),transform .3s var(--ease);
+  }
+  .kpi-card:hover{box-shadow:var(--shadow-md);transform:translateY(-3px)}
+  .kpi-card .icon-box{margin-bottom:14px}
+  .kpi-card .num{font-family:var(--font-head);font-weight:800;font-size:1.9rem;color:var(--navy-900)}
+  .kpi-card .lbl{font-size:.82rem;color:var(--gray-500);margin-top:4px}
+
+  .chart-card{background:var(--white);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-sm)}
+  .chart-card h3{margin-bottom:4px}
+  .chart-card .sub{font-size:.8rem;color:var(--gray-500);margin-bottom:18px}
+
+  .vbar-chart{display:flex;align-items:flex-end;gap:5px;height:150px}
+  .vbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .vbar-fill{width:100%;max-width:20px;background:linear-gradient(180deg,var(--gold-500),var(--gold-600));border-radius:4px 4px 1px 1px;height:2px;transition:height 1s var(--ease)}
+  .vbar.in-view .vbar-fill{height:var(--h,2px)}
+  .vbar-label{font-size:.62rem;color:var(--gray-500);margin-top:8px;white-space:nowrap}
+
+  .hbar-row{display:grid;grid-template-columns:130px 1fr 36px;align-items:center;gap:10px;padding:9px 0}
+  .hbar-label{font-size:.84rem;color:var(--gray-700);font-weight:600}
+  .hbar-track{background:var(--gray-100);border-radius:999px;height:10px;overflow:hidden}
+  .hbar-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--blue-500),var(--blue-400));transition:width 1s var(--ease)}
+  .hbar-row.in-view .hbar-fill{width:var(--w,0%)}
+  .hbar-value{font-size:.8rem;color:var(--gray-500);text-align:right}
+
   .admin-table{width:100%;border-collapse:collapse;background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)}
   .admin-table th,.admin-table td{padding:12px 16px;text-align:left;font-size:.86rem;border-bottom:1px solid var(--gray-100)}
   .admin-table th{background:var(--navy-900);color:#fff;font-family:var(--font-head);font-weight:600}
   .admin-table tr:hover td{background:var(--blue-100)}
   .table-wrap{overflow-x:auto}
+
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .toolbar input[type=search]{
+    padding:10px 14px;border:1.5px solid var(--gray-300);border-radius:999px;font-size:.86rem;min-width:220px;
+  }
+  .toolbar input[type=search]:focus{outline:none;border-color:var(--blue-400)}
+
+  .statut-select{
+    padding:5px 10px;border-radius:6px;border:1.5px solid var(--gray-300);font-size:.78rem;font-weight:600;
+    font-family:var(--font-body);background:var(--white);color:var(--navy-900);
+  }
+  .statut-select.st-nouveau{border-color:var(--blue-400);color:var(--blue-500)}
+  .statut-select.st-contacte{border-color:var(--gold-500);color:var(--gold-600)}
+  .statut-select.st-confirme{border-color:#1a7f4b;color:#1a7f4b}
+  .statut-select.st-annule{border-color:var(--gray-300);color:var(--gray-500)}
+  .row-flash{animation:rowFlash 1s ease}
+  @keyframes rowFlash{0%{background:#e7f7ec}100%{background:transparent}}
+
+  .pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
+  .page-info{font-size:.82rem;color:var(--gray-500)}
+
   .tabs{display:flex;gap:8px;margin:30px 0 16px;flex-wrap:wrap}
-  .tab-btn{padding:10px 18px;border-radius:8px;font-weight:600;font-size:.88rem;background:var(--white);border:1.5px solid var(--gray-300)}
+  .tab-btn{padding:10px 18px;border-radius:8px;font-weight:600;font-size:.88rem;background:var(--white);border:1.5px solid var(--gray-300);transition:all .2s var(--ease)}
   .tab-btn.active{background:var(--navy-900);color:#fff;border-color:var(--navy-900)}
   .tab-panel{display:none}
   .tab-panel.active{display:block}
@@ -54,17 +107,52 @@
 </div>
 
 <div id="dashView" class="container" style="display:none;padding-top:40px;padding-bottom:60px">
-  <h1 style="margin-bottom:6px">Tableau de bord — CRM</h1>
-  <p style="color:var(--gray-500);margin-bottom:20px">Vue d'ensemble des inscriptions, devis et contacts collectés depuis le site.</p>
 
-  <div class="grid grid-4" style="margin-bottom:10px">
-    <div class="stat-tile"><div class="num" id="kpiInscriptions">0</div><div class="lbl">Inscriptions</div></div>
-    <div class="stat-tile"><div class="num" id="kpiRevenu">0</div><div class="lbl">Revenu potentiel estimé</div></div>
-    <div class="stat-tile"><div class="num" id="kpiDevis">0</div><div class="lbl">Demandes de devis</div></div>
-    <div class="stat-tile"><div class="num" id="kpiClients">0</div><div class="lbl">Clients uniques</div></div>
+  <div class="dash-top">
+    <div>
+      <h1>Tableau de bord — CRM</h1>
+      <p>Vue d'ensemble des inscriptions, devis et contacts collectés depuis le site.</p>
+    </div>
+    <button class="btn btn-ghost" id="logoutBtn">Se déconnecter</button>
   </div>
 
-  <div class="card" style="margin-top:24px">
+  <div class="grid grid-4" style="margin-bottom:28px">
+    <div class="kpi-card reveal" style="--accent:var(--gold-500)">
+      <div class="icon-box">🎓</div>
+      <div class="num" id="kpiInscriptions">0</div>
+      <div class="lbl">Inscriptions</div>
+    </div>
+    <div class="kpi-card reveal" style="--accent:#1a7f4b;transition-delay:80ms">
+      <div class="icon-box">💰</div>
+      <div class="num" id="kpiRevenu">0</div>
+      <div class="lbl">Revenu potentiel estimé</div>
+    </div>
+    <div class="kpi-card reveal" style="--accent:var(--blue-500);transition-delay:160ms">
+      <div class="icon-box">📄</div>
+      <div class="num" id="kpiDevis">0</div>
+      <div class="lbl">Demandes de devis</div>
+    </div>
+    <div class="kpi-card reveal" style="--accent:var(--navy-900);transition-delay:240ms">
+      <div class="icon-box">👥</div>
+      <div class="num" id="kpiClients">0</div>
+      <div class="lbl">Clients uniques</div>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:24px;align-items:start">
+    <div class="chart-card reveal">
+      <h3>Inscriptions</h3>
+      <div class="sub">14 derniers jours</div>
+      <div class="vbar-chart" id="chartDaily"></div>
+    </div>
+    <div class="chart-card reveal" style="transition-delay:100ms">
+      <h3>Répartition par pôle</h3>
+      <div class="sub">Toutes inscriptions confondues</div>
+      <div id="chartPoles"></div>
+    </div>
+  </div>
+
+  <div class="card reveal">
     <h3>Formations les plus demandées</h3>
     <div id="topFormations" style="margin-top:14px"></div>
   </div>
@@ -77,38 +165,68 @@
   </div>
 
   <div class="tab-panel active" id="panel-inscriptions">
+    <div class="toolbar">
+      <input type="search" placeholder="Rechercher (nom, email, formation...)" data-search="inscriptions">
+      <button class="btn btn-ghost btn-sm" data-export="inscriptions">⬇ Exporter en CSV</button>
+    </div>
     <div class="table-wrap"><table class="admin-table"><thead><tr>
       <th>Réf.</th><th>Date</th><th>Nom</th><th>Formation</th><th>Contact</th><th>Statut</th>
     </tr></thead><tbody id="tblInscriptions"></tbody></table></div>
+    <div class="pagination" id="pageInscriptions"></div>
   </div>
+
   <div class="tab-panel" id="panel-devis">
+    <div class="toolbar">
+      <input type="search" placeholder="Rechercher (entreprise, contact...)" data-search="devis">
+      <button class="btn btn-ghost btn-sm" data-export="devis">⬇ Exporter en CSV</button>
+    </div>
     <div class="table-wrap"><table class="admin-table"><thead><tr>
       <th>Réf.</th><th>Date</th><th>Entreprise</th><th>Domaine</th><th>Contact</th><th>Besoin</th>
     </tr></thead><tbody id="tblDevis"></tbody></table></div>
+    <div class="pagination" id="pageDevis"></div>
   </div>
+
   <div class="tab-panel" id="panel-contacts">
+    <div class="toolbar">
+      <input type="search" placeholder="Rechercher (nom, email, sujet...)" data-search="contacts">
+      <button class="btn btn-ghost btn-sm" data-export="contacts">⬇ Exporter en CSV</button>
+    </div>
     <div class="table-wrap"><table class="admin-table"><thead><tr>
       <th>Réf.</th><th>Date</th><th>Nom</th><th>Email</th><th>Sujet</th><th>Message</th>
     </tr></thead><tbody id="tblContacts"></tbody></table></div>
+    <div class="pagination" id="pageContacts"></div>
   </div>
+
   <div class="tab-panel" id="panel-newsletter">
+    <div class="toolbar">
+      <input type="search" placeholder="Rechercher un email..." data-search="newsletter">
+      <button class="btn btn-ghost btn-sm" data-export="newsletter">⬇ Exporter en CSV</button>
+    </div>
     <div class="table-wrap"><table class="admin-table"><thead><tr><th>Email inscrit à la newsletter</th></tr></thead><tbody id="tblNewsletter"></tbody></table></div>
+    <div class="pagination" id="pageNewsletter"></div>
   </div>
 
   <div class="card" style="margin-top:30px;background:var(--blue-100);border:none" id="nextStepsCard">
     <h3>Prochaine étape : automatiser pour de vrai</h3>
     <p style="margin-top:8px">Cette démo montre le flux de données. En production, on branche : emails automatiques (confirmation, relance), génération de factures, paiement en ligne (CinetPay, Stripe), et une vraie base de données partagée entre vous et vos équipes.</p>
   </div>
-
-  <button class="btn btn-ghost" id="logoutBtn" style="margin-top:20px">Se déconnecter</button>
 </div>
 
 <script src="assets/js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/supabase-client.js"></script>
 <script src="assets/js/store.js"></script>
+<script src="assets/js/formations-data.js"></script>
 <script>
   const usingSupabase = typeof ETS_BACKEND_READY !== 'undefined' && ETS_BACKEND_READY;
+  const PAGE_SIZE = 8;
+  const STATUTS = ['nouveau', 'contacté', 'confirmé', 'annulé'];
+  const state = {
+    inscriptions: { raw: [], page: 1, query: '' },
+    devis: { raw: [], page: 1, query: '' },
+    contacts: { raw: [], page: 1, query: '' },
+    newsletter: { raw: [], page: 1, query: '' }
+  };
 
   function showDash(){
     document.getElementById('gateView').style.display = 'none';
@@ -117,7 +235,6 @@
   }
 
   if(usingSupabase){
-    // Mode production : connexion Supabase Auth (email + mot de passe admin)
     document.getElementById('gateTag').textContent = 'Backend connecté';
     document.getElementById('gateNote').textContent = "Connectez-vous avec le compte administrateur créé dans Supabase (Authentication > Users).";
     document.getElementById('gateForm').style.display = 'none';
@@ -143,11 +260,9 @@
       document.getElementById('gateView').style.display = 'block';
     });
 
-    // Session déjà active (ex: page rechargée) ?
     supabaseClient.auth.getSession().then(({ data }) => { if(data.session) showDash(); });
 
   } else {
-    // Mode démo : code d'accès local (aucune donnée partagée, voir README)
     document.getElementById('gateForm').addEventListener('submit', e => {
       e.preventDefault();
       const pin = document.getElementById('pin').value;
@@ -164,11 +279,185 @@
   }
 
   function row(cells){ return '<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>'; }
+  function statutClass(s){
+    return { 'nouveau':'st-nouveau', 'contacté':'st-contacte', 'confirmé':'st-confirme', 'annulé':'st-annule' }[s] || 'st-nouveau';
+  }
+  function matchesQuery(obj, q){
+    if(!q) return true;
+    const needle = q.toLowerCase();
+    return Object.values(obj).some(v => String(v ?? '').toLowerCase().includes(needle));
+  }
+  function csvEscape(v){ return `"${String(v ?? '').replace(/"/g,'""')}"`; }
+  function downloadCSV(filename, rows){
+    if(!rows.length){ alert('Aucune donnée à exporter.'); return; }
+    const headers = Object.keys(rows[0]);
+    const csv = '﻿' + [headers.join(','), ...rows.map(r => headers.map(h => csvEscape(r[h])).join(','))].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function renderPagination(elId, total, key){
+    const el = document.getElementById(elId);
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if(total <= PAGE_SIZE){ el.innerHTML = ''; return; }
+    el.innerHTML = `
+      <button class="btn btn-ghost btn-sm" ${state[key].page<=1?'disabled':''} data-page-dir="-1">← Précédent</button>
+      <span class="page-info">Page ${state[key].page} / ${totalPages}</span>
+      <button class="btn btn-ghost btn-sm" ${state[key].page>=totalPages?'disabled':''} data-page-dir="1">Suivant →</button>
+    `;
+    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      state[key].page += parseInt(b.dataset.pageDir);
+      renderAll(key);
+    }));
+  }
+
+  function renderInscriptions(){
+    const key = 'inscriptions';
+    const filtered = state[key].raw.filter(i => matchesQuery(i, state[key].query));
+    const start = (state[key].page - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(start, start + PAGE_SIZE);
+    const tbody = document.getElementById('tblInscriptions');
+    tbody.innerHTML = pageItems.map(i => `<tr data-row-id="${i.id}">
+      <td>${i.id}</td><td>${new Date(i.date).toLocaleDateString('fr-FR')}</td><td>${i.nom}</td><td>${i.formationTitre}</td>
+      <td>${i.email}<br><span style="color:var(--gray-500)">${i.telephone||''}</span></td>
+      <td><select class="statut-select ${statutClass(i.statut)}" data-statut-id="${i.id}">
+        ${STATUTS.map(s => `<option value="${s}" ${i.statut===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}
+      </select></td>
+    </tr>`).join('');
+    document.getElementById('panel-inscriptions').querySelector('.table-wrap').style.display = filtered.length ? '' : 'none';
+    let empty = document.getElementById('emptyInscriptions');
+    if(!filtered.length){
+      if(!empty){ empty = document.createElement('div'); empty.id = 'emptyInscriptions'; empty.className='empty-state'; document.getElementById('panel-inscriptions').insertBefore(empty, document.getElementById('pageInscriptions')); }
+      empty.textContent = state[key].raw.length ? 'Aucun résultat pour cette recherche.' : "Aucune inscription pour le moment. Elles apparaîtront ici dès qu'un visiteur s'inscrit à une formation.";
+    } else if(empty){ empty.remove(); }
+    renderPagination('pageInscriptions', filtered.length, key);
+
+    tbody.querySelectorAll('.statut-select').forEach(sel => {
+      sel.addEventListener('change', async () => {
+        const id = sel.dataset.statutId;
+        const newStatut = sel.value;
+        await ETS_STORE.updateInscriptionStatut(id, newStatut);
+        const item = state.inscriptions.raw.find(x => x.id === id);
+        if(item) item.statut = newStatut;
+        sel.className = 'statut-select ' + statutClass(newStatut);
+        sel.closest('tr').classList.remove('row-flash');
+        void sel.closest('tr').offsetWidth;
+        sel.closest('tr').classList.add('row-flash');
+      });
+    });
+  }
+
+  function renderDevis(){
+    const key = 'devis';
+    const filtered = state[key].raw.filter(d => matchesQuery(d, state[key].query));
+    const start = (state[key].page - 1) * PAGE_SIZE;
+    document.getElementById('tblDevis').innerHTML = filtered.slice(start, start + PAGE_SIZE).map(d => row([
+      d.id, new Date(d.date).toLocaleDateString('fr-FR'), d.entreprise, d.domaine,
+      `${d.contact}<br><span style="color:var(--gray-500)">${d.email}</span>`,
+      (d.besoin||'').slice(0,60) + ((d.besoin||'').length>60?'…':'')
+    ])).join('');
+    document.getElementById('panel-devis').querySelectorAll('.empty-state').forEach(e=>e.remove());
+    if(!filtered.length){
+      const empty = document.createElement('div'); empty.className='empty-state';
+      empty.textContent = state[key].raw.length ? 'Aucun résultat pour cette recherche.' : 'Aucune demande de devis pour le moment.';
+      document.getElementById('panel-devis').insertBefore(empty, document.getElementById('pageDevis'));
+    }
+    renderPagination('pageDevis', filtered.length, key);
+  }
+
+  function renderContacts(){
+    const key = 'contacts';
+    const filtered = state[key].raw.filter(c => matchesQuery(c, state[key].query));
+    const start = (state[key].page - 1) * PAGE_SIZE;
+    document.getElementById('tblContacts').innerHTML = filtered.slice(start, start + PAGE_SIZE).map(c => row([
+      c.id, new Date(c.date).toLocaleDateString('fr-FR'), c.nom, c.email, c.sujet,
+      (c.message||'').slice(0,60) + ((c.message||'').length>60?'…':'')
+    ])).join('');
+    document.getElementById('panel-contacts').querySelectorAll('.empty-state').forEach(e=>e.remove());
+    if(!filtered.length){
+      const empty = document.createElement('div'); empty.className='empty-state';
+      empty.textContent = state[key].raw.length ? 'Aucun résultat pour cette recherche.' : 'Aucun message pour le moment.';
+      document.getElementById('panel-contacts').insertBefore(empty, document.getElementById('pageContacts'));
+    }
+    renderPagination('pageContacts', filtered.length, key);
+  }
+
+  function renderNewsletter(){
+    const key = 'newsletter';
+    const filtered = state[key].raw.filter(e => e.toLowerCase().includes(state[key].query.toLowerCase()));
+    const start = (state[key].page - 1) * PAGE_SIZE;
+    document.getElementById('tblNewsletter').innerHTML = filtered.slice(start, start + PAGE_SIZE).map(e => row([e])).join('');
+    document.getElementById('panel-newsletter').querySelectorAll('.empty-state').forEach(e=>e.remove());
+    if(!filtered.length){
+      const empty = document.createElement('div'); empty.className='empty-state';
+      empty.textContent = state[key].raw.length ? 'Aucun résultat pour cette recherche.' : 'Aucun abonné pour le moment.';
+      document.getElementById('panel-newsletter').insertBefore(empty, document.getElementById('pageNewsletter'));
+    }
+    renderPagination('pageNewsletter', filtered.length, key);
+  }
+
+  const RENDERERS = { inscriptions: renderInscriptions, devis: renderDevis, contacts: renderContacts, newsletter: renderNewsletter };
+  function renderAll(only){
+    if(only){ RENDERERS[only](); return; }
+    Object.values(RENDERERS).forEach(fn => fn());
+  }
+
+  function buildDailyCounts(inscriptions, days){
+    const counts = {}; const order = [];
+    for(let i = days - 1; i >= 0; i--){
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0,10);
+      counts[key] = 0; order.push(key);
+    }
+    inscriptions.forEach(ins => { const k = (ins.date||'').slice(0,10); if(k in counts) counts[k]++; });
+    return order.map(k => ({ label: new Date(k).toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'}), value: counts[k] }));
+  }
+
+  function renderVBarChart(containerId, data){
+    const max = Math.max(1, ...data.map(d => d.value));
+    const el = document.getElementById(containerId);
+    el.innerHTML = data.map((d,i) => `
+      <div class="vbar" style="--h:${Math.max(2, (d.value/max*100))}%" title="${d.label} : ${d.value}">
+        <div class="vbar-fill"></div>
+        <span class="vbar-label">${i % 2 === 0 ? d.label : ''}</span>
+      </div>`).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.vbar').forEach(v => v.classList.add('in-view'))));
+  }
+
+  function buildPoleCounts(inscriptions){
+    const labels = { technique: 'Technique & Infra.', digital: 'Transfo. digitale', performance: 'Performance entr.', communication: 'Communication' };
+    const counts = { technique:0, digital:0, performance:0, communication:0 };
+    inscriptions.forEach(ins => {
+      const f = typeof getFormationById === 'function' ? getFormationById(ins.formationId) : null;
+      if(f && f.pole in counts) counts[f.pole]++;
+    });
+    return Object.entries(counts).map(([k,v]) => ({ label: labels[k], value: v }));
+  }
+
+  function renderHBarChart(containerId, data){
+    const max = Math.max(1, ...data.map(d => d.value));
+    const el = document.getElementById(containerId);
+    el.innerHTML = data.map(d => `
+      <div class="hbar-row" style="--w:${(d.value/max*100)}%">
+        <span class="hbar-label">${d.label}</span>
+        <div class="hbar-track"><div class="hbar-fill"></div></div>
+        <span class="hbar-value">${d.value}</span>
+      </div>`).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.hbar-row').forEach(v => v.classList.add('in-view'))));
+  }
 
   async function loadDashboard(){
     const [inscriptions, devis, contacts, newsletter] = await Promise.all([
       ETS_STORE.getInscriptions(), ETS_STORE.getDevis(), ETS_STORE.getContacts(), ETS_STORE.getNewsletter()
     ]);
+    state.inscriptions.raw = inscriptions;
+    state.devis.raw = devis;
+    state.contacts.raw = contacts;
+    state.newsletter.raw = newsletter;
 
     document.getElementById('kpiInscriptions').textContent = inscriptions.length;
     const revenu = inscriptions.reduce((s,i) => s + (i.prix||0), 0);
@@ -185,29 +474,33 @@
         <span>${titre}</span><b>${n} inscription${n>1?'s':''}</b>
       </div>`).join('') : '<p style="color:var(--gray-500);font-size:.88rem">Aucune donnée pour le moment.</p>';
 
-    document.getElementById('tblInscriptions').innerHTML = inscriptions.length ? inscriptions.map(i => row([
-      i.id, new Date(i.date).toLocaleDateString('fr-FR'), i.nom, i.formationTitre,
-      `${i.email}<br><span style="color:var(--gray-500)">${i.telephone||''}</span>`,
-      `<span class="badge-blue" style="padding:3px 8px;border-radius:6px">${i.statut}</span>`
-    ])).join('') : '';
-    if(!inscriptions.length) document.getElementById('panel-inscriptions').innerHTML = "<div class=\"empty-state\">Aucune inscription pour le moment. Elles apparaîtront ici dès qu'un visiteur s'inscrit à une formation.</div>";
+    renderVBarChart('chartDaily', buildDailyCounts(inscriptions, 14));
+    renderHBarChart('chartPoles', buildPoleCounts(inscriptions));
 
-    document.getElementById('tblDevis').innerHTML = devis.map(d => row([
-      d.id, new Date(d.date).toLocaleDateString('fr-FR'), d.entreprise, d.domaine,
-      `${d.contact}<br><span style="color:var(--gray-500)">${d.email}</span>`,
-      (d.besoin||'').slice(0,60) + ((d.besoin||'').length>60?'…':'')
-    ])).join('');
-    if(!devis.length) document.getElementById('panel-devis').innerHTML = '<div class="empty-state">Aucune demande de devis pour le moment.</div>';
+    renderAll();
 
-    document.getElementById('tblContacts').innerHTML = contacts.map(c => row([
-      c.id, new Date(c.date).toLocaleDateString('fr-FR'), c.nom, c.email, c.sujet,
-      (c.message||'').slice(0,60) + ((c.message||'').length>60?'…':'')
-    ])).join('');
-    if(!contacts.length) document.getElementById('panel-contacts').innerHTML = '<div class="empty-state">Aucun message pour le moment.</div>';
-
-    document.getElementById('tblNewsletter').innerHTML = newsletter.map(e => row([e])).join('');
-    if(!newsletter.length) document.getElementById('panel-newsletter').innerHTML = '<div class="empty-state">Aucun abonné pour le moment.</div>';
+    document.querySelectorAll('.kpi-card.reveal, .chart-card.reveal, .card.reveal').forEach((el,i) => {
+      requestAnimationFrame(() => setTimeout(() => el.classList.add('in-view'), i * 40));
+    });
   }
+
+  document.querySelectorAll('[data-search]').forEach(input => {
+    input.addEventListener('input', () => {
+      const key = input.dataset.search;
+      state[key].query = input.value;
+      state[key].page = 1;
+      renderAll(key);
+    });
+  });
+
+  document.querySelectorAll('[data-export]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.export;
+      const filename = `ets-${key}-${new Date().toISOString().slice(0,10)}.csv`;
+      const rows = key === 'newsletter' ? state[key].raw.map(email => ({ email })) : state[key].raw;
+      downloadCSV(filename, rows);
+    });
+  });
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {

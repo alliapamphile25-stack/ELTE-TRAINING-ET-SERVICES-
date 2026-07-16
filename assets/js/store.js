@@ -113,6 +113,20 @@ const ETS_STORE = {
     return this._get(this.KEYS.NEWSLETTER);
   },
 
+  // -------- back-office : mise à jour du statut d'une inscription --------
+  async updateInscriptionStatut(id, statut){
+    if(this._supa){
+      const { error } = await this._supa.from('inscriptions').update({ statut }).eq('id', id);
+      if(!error) return true;
+      console.error('Supabase (maj statut) indisponible, mise à jour locale :', error.message);
+    }
+    const list = this._get(this.KEYS.INSCRIPTIONS);
+    const item = list.find(i => i.id === id);
+    if(item) item.statut = statut;
+    this._save(this.KEYS.INSCRIPTIONS, list);
+    return true;
+  },
+
   // -------- espace apprenant : recherche publique restreinte à un email --------
   async findInscriptionsByEmail(email){
     if(this._supa){
