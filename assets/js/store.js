@@ -11,7 +11,7 @@
    afin que le même code fonctionne dans les deux modes.
    ============================================ */
 const ETS_STORE = {
-  KEYS: { INSCRIPTIONS: 'ets_inscriptions', DEVIS: 'ets_devis', NEWSLETTER: 'ets_newsletter', CONTACTS: 'ets_contacts' },
+  KEYS: { INSCRIPTIONS: 'ets_inscriptions', DEVIS: 'ets_devis', NEWSLETTER: 'ets_newsletter', CONTACTS: 'ets_contacts', FORMATIONS: 'ets_formations' },
 
   _get(key){
     try{ return JSON.parse(localStorage.getItem(key)) || []; }catch(e){ return []; }
@@ -34,6 +34,15 @@ const ETS_STORE = {
   },
   _fromDbContact(r){
     return { id: r.id, date: r.created_at, nom: r.nom, email: r.email, sujet: r.sujet, message: r.message };
+  },
+  _toDbFormation(d){
+    return { pole: d.pole, pole_label: d.poleLabel, icon: d.icon, titre: d.titre, resume: d.resume, badge: d.badge || null, objectifs: d.objectifs || [], public_cible: d.public, duree: d.duree, mode: d.mode, prix: d.prix, programme: d.programme || [] };
+  },
+  _fromDbFormation(r){
+    return { id: r.id, pole: r.pole, poleLabel: r.pole_label, icon: r.icon, titre: r.titre, resume: r.resume, badge: r.badge, objectifs: r.objectifs || [], public: r.public_cible, duree: r.duree, mode: r.mode, prix: r.prix, programme: r.programme || [] };
+  },
+  _slugify(str){
+    return (str || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') || ('formation-' + Date.now());
   },
 
   async addInscription(data){
@@ -124,6 +133,56 @@ const ETS_STORE = {
     const item = list.find(i => i.id === id);
     if(item) item.statut = statut;
     this._save(this.KEYS.INSCRIPTIONS, list);
+    return true;
+  },
+
+  // -------- catalogue de formations ("services"), éditable depuis le back-office --------
+  async getFormations(){
+    if(this._supa){
+      const { data, error } = await this._supa.from('formations').select('*').order('titre');
+      if(!error) return data.map(r => this._fromDbFormation(r));
+      console.error('Supabase (formations) indisponible, catalogue local :', error.message);
+    }
+    let list = this._get(this.KEYS.FORMATIONS);
+    if(!list.length){
+      list = (typeof FORMATIONS !== 'undefined' ? FORMATIONS : []).map(f => ({ ...f }));
+      this._save(this.KEYS.FORMATIONS, list);
+    }
+    return list;
+  },
+  async addFormation(data){
+    const id = this._slugify(data.titre);
+    const record = { id, ...data };
+    if(this._supa){
+      const { data: row, error } = await this._supa.from('formations').insert([{ id, ...this._toDbFormation(data) }]).select().single();
+      if(!error) return this._fromDbFormation(row);
+      console.error('Supabase (ajout formation) indisponible, sauvegarde locale :', error.message);
+    }
+    const list = await this.getFormations();
+    list.unshift(record);
+    this._save(this.KEYS.FORMATIONS, list);
+    return record;
+  },
+  async updateFormation(id, data){
+    if(this._supa){
+      const { error } = await this._supa.from('formations').update(this._toDbFormation(data)).eq('id', id);
+      if(!error) return true;
+      console.error('Supabase (modif formation) indisponible, sauvegarde locale :', error.message);
+    }
+    const list = await this.getFormations();
+    const idx = list.findIndex(f => f.id === id);
+    if(idx !== -1) list[idx] = { ...list[idx], ...data, id };
+    this._save(this.KEYS.FORMATIONS, list);
+    return true;
+  },
+  async deleteFormation(id){
+    if(this._supa){
+      const { error } = await this._supa.from('formations').delete().eq('id', id);
+      if(!error) return true;
+      console.error('Supabase (suppression formation) indisponible, suppression locale :', error.message);
+    }
+    const list = (await this.getFormations()).filter(f => f.id !== id);
+    this._save(this.KEYS.FORMATIONS, list);
     return true;
   },
 

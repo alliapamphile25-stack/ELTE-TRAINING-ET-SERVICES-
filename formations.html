@@ -122,8 +122,9 @@
 <script src="assets/js/main.js"></script>
 <script>
   const catalog = document.getElementById('catalog');
+  let CATALOG = [];
   function render(pole){
-    const list = pole === 'all' ? FORMATIONS : FORMATIONS.filter(f => f.pole === pole);
+    const list = pole === 'all' ? CATALOG : CATALOG.filter(f => f.pole === pole);
     catalog.innerHTML = list.map(f => `
       <a href="formation-detail.html?id=${f.id}" class="formation-card">
         <div class="formation-thumb">${f.icon}</div>
@@ -139,7 +140,7 @@
       </a>
     `).join('');
   }
-  render('all');
+  ETS_STORE.getFormations().then(list => { CATALOG = list; render('all'); });
   document.querySelectorAll('#filters .filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#filters .filter-btn').forEach(b => b.classList.remove('active'));

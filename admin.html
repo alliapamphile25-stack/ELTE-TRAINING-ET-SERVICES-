@@ -71,6 +71,14 @@
   .tab-panel{display:none}
   .tab-panel.active{display:block}
   .empty-state{padding:40px;text-align:center;color:var(--gray-500);background:var(--white);border-radius:var(--radius)}
+
+  .service-card{display:flex;flex-direction:column}
+  .service-actions{display:flex;gap:8px;margin-top:16px}
+  .btn-danger-ghost{border:1.5px solid #f5c2bf;color:#b3261e}
+  .btn-danger-ghost:hover{background:#fdeceb}
+  .delete-confirm{display:none;margin-top:10px;padding:12px;background:#fdeceb;border-radius:8px}
+  .delete-confirm p{font-size:.82rem;margin-bottom:8px;color:#8a1f19}
+  .delete-confirm .row{display:flex;gap:8px}
 </style>
 </head>
 <body>
@@ -162,6 +170,7 @@
     <button class="tab-btn" data-tab="devis">Demandes de devis</button>
     <button class="tab-btn" data-tab="contacts">Messages de contact</button>
     <button class="tab-btn" data-tab="newsletter">Newsletter</button>
+    <button class="tab-btn" data-tab="services">Services</button>
   </div>
 
   <div class="tab-panel active" id="panel-inscriptions">
@@ -204,6 +213,49 @@
     </div>
     <div class="table-wrap"><table class="admin-table"><thead><tr><th>Email inscrit à la newsletter</th></tr></thead><tbody id="tblNewsletter"></tbody></table></div>
     <div class="pagination" id="pageNewsletter"></div>
+  </div>
+
+  <div class="tab-panel" id="panel-services">
+    <div class="toolbar">
+      <input type="search" placeholder="Rechercher un service..." data-search="services">
+      <button class="btn btn-gold btn-sm" id="btnAddFormation">+ Ajouter un service</button>
+    </div>
+
+    <div id="formationFormPanel" class="form-card" style="display:none;margin-bottom:24px">
+      <h3 id="formationFormTitle">Ajouter un service</h3>
+      <form id="formationForm">
+        <input type="hidden" id="ffId">
+        <div class="form-row">
+          <div class="form-group"><label>Titre *</label><input type="text" id="ffTitre" required></div>
+          <div class="form-group"><label>Pôle *</label>
+            <select id="ffPole" required>
+              <option value="technique">Technique & Infrastructure</option>
+              <option value="digital">Transformation digitale</option>
+              <option value="performance">Performance entreprise</option>
+              <option value="communication">Communication</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Résumé (affiché sur la fiche du catalogue) *</label><textarea id="ffResume" rows="2" required></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label>Prix (FCFA) *</label><input type="number" id="ffPrix" min="0" step="1000" required></div>
+          <div class="form-group"><label>Durée *</label><input type="text" id="ffDuree" placeholder="ex : 5 jours (35h)" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Modalité</label><input type="text" id="ffMode" placeholder="ex : Présentiel"></div>
+          <div class="form-group"><label>Badge (optionnel)</label><input type="text" id="ffBadge" placeholder="ex : Formation phare"></div>
+        </div>
+        <div class="form-group"><label>Public cible</label><input type="text" id="ffPublic"></div>
+        <div class="form-group"><label>Objectifs pédagogiques (un par ligne)</label><textarea id="ffObjectifs" rows="4" placeholder="Un objectif par ligne"></textarea></div>
+        <div class="form-group"><label>Programme (un module par ligne)</label><textarea id="ffProgramme" rows="4" placeholder="Un module par ligne"></textarea></div>
+        <div style="display:flex;gap:10px">
+          <button type="submit" class="btn btn-gold">Enregistrer</button>
+          <button type="button" class="btn btn-ghost" id="btnCancelFormation">Annuler</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="grid grid-3" id="servicesGrid"></div>
   </div>
 
   <div class="card" style="margin-top:30px;background:var(--blue-100);border:none" id="nextStepsCard">
@@ -428,15 +480,128 @@
     requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.vbar').forEach(v => v.classList.add('in-view'))));
   }
 
-  function buildPoleCounts(inscriptions){
+  function buildPoleCounts(inscriptions, formationsList){
     const labels = { technique: 'Technique & Infra.', digital: 'Transfo. digitale', performance: 'Performance entr.', communication: 'Communication' };
     const counts = { technique:0, digital:0, performance:0, communication:0 };
     inscriptions.forEach(ins => {
-      const f = typeof getFormationById === 'function' ? getFormationById(ins.formationId) : null;
+      const f = formationsList.find(x => x.id === ins.formationId);
       if(f && f.pole in counts) counts[f.pole]++;
     });
     return Object.entries(counts).map(([k,v]) => ({ label: labels[k], value: v }));
   }
+
+  // -------- Services (catalogue de formations éditable) --------
+  const POLE_META = {
+    technique: { label: 'Technique & Infrastructure', icon: '🔧' },
+    digital: { label: 'Transformation Digitale', icon: '💻' },
+    performance: { label: 'Performance Entreprise', icon: '📊' },
+    communication: { label: 'Communication', icon: '🌍' }
+  };
+  let allFormationsCache = [];
+  let servicesQuery = '';
+
+  function renderServices(){
+    const q = servicesQuery.toLowerCase();
+    const filtered = allFormationsCache.filter(f => !q || f.titre.toLowerCase().includes(q) || (f.poleLabel||'').toLowerCase().includes(q));
+    const grid = document.getElementById('servicesGrid');
+    grid.innerHTML = filtered.map(f => `
+      <div class="card service-card" data-service-id="${f.id}">
+        <div class="formation-tag">${f.poleLabel || ''}${f.badge ? ' · <span class="badge">'+f.badge+'</span>' : ''}</div>
+        <h3>${f.icon || '🎓'} ${f.titre}</h3>
+        <p>${f.resume || ''}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+          <b>${formatPrix(f.prix || 0)}</b>
+          <span style="font-size:.78rem;color:var(--gray-500)">${f.duree || ''}</span>
+        </div>
+        <div class="service-actions">
+          <button class="btn btn-ghost btn-sm" data-edit="${f.id}">Modifier</button>
+          <button class="btn btn-danger-ghost btn-sm" data-delete="${f.id}">Supprimer</button>
+        </div>
+        <div class="delete-confirm" data-confirm-for="${f.id}">
+          <p>Supprimer définitivement ce service ? Cette action ne peut pas être annulée.</p>
+          <div class="row">
+            <button class="btn btn-navy btn-sm" data-confirm-yes="${f.id}">Oui, supprimer</button>
+            <button class="btn btn-ghost btn-sm" data-confirm-no="${f.id}">Annuler</button>
+          </div>
+        </div>
+      </div>
+    `).join('') || `<div class="empty-state">${allFormationsCache.length ? 'Aucun service ne correspond à votre recherche.' : 'Aucun service pour le moment.'}</div>`;
+
+    grid.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openFormationForm(b.dataset.edit)));
+    grid.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => {
+      grid.querySelector(`[data-confirm-for="${b.dataset.delete}"]`).style.display = 'block';
+    }));
+    grid.querySelectorAll('[data-confirm-no]').forEach(b => b.addEventListener('click', () => {
+      grid.querySelector(`[data-confirm-for="${b.dataset.confirmNo}"]`).style.display = 'none';
+    }));
+    grid.querySelectorAll('[data-confirm-yes]').forEach(b => b.addEventListener('click', async () => {
+      const id = b.dataset.confirmYes;
+      await ETS_STORE.deleteFormation(id);
+      allFormationsCache = allFormationsCache.filter(f => f.id !== id);
+      renderServices();
+    }));
+  }
+
+  function openFormationForm(id){
+    const panel = document.getElementById('formationFormPanel');
+    const f = id ? allFormationsCache.find(x => x.id === id) : null;
+    document.getElementById('formationFormTitle').textContent = f ? 'Modifier le service' : 'Ajouter un service';
+    document.getElementById('ffId').value = f ? f.id : '';
+    document.getElementById('ffTitre').value = f ? f.titre : '';
+    document.getElementById('ffPole').value = f ? f.pole : 'technique';
+    document.getElementById('ffResume').value = f ? (f.resume||'') : '';
+    document.getElementById('ffPrix').value = f ? f.prix : '';
+    document.getElementById('ffDuree').value = f ? (f.duree||'') : '';
+    document.getElementById('ffMode').value = f ? (f.mode||'') : '';
+    document.getElementById('ffBadge').value = f ? (f.badge||'') : '';
+    document.getElementById('ffPublic').value = f ? (f.public||'') : '';
+    document.getElementById('ffObjectifs').value = f ? (f.objectifs||[]).join('\n') : '';
+    document.getElementById('ffProgramme').value = f ? (f.programme||[]).join('\n') : '';
+    panel.style.display = 'block';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.getElementById('btnAddFormation').addEventListener('click', () => openFormationForm(null));
+  document.getElementById('btnCancelFormation').addEventListener('click', () => {
+    document.getElementById('formationFormPanel').style.display = 'none';
+    document.getElementById('formationForm').reset();
+  });
+
+  document.getElementById('formationForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('ffId').value;
+    const pole = document.getElementById('ffPole').value;
+    const data = {
+      titre: document.getElementById('ffTitre').value.trim(),
+      pole,
+      poleLabel: POLE_META[pole].label,
+      icon: POLE_META[pole].icon,
+      resume: document.getElementById('ffResume').value.trim(),
+      prix: parseInt(document.getElementById('ffPrix').value, 10) || 0,
+      duree: document.getElementById('ffDuree').value.trim(),
+      mode: document.getElementById('ffMode').value.trim(),
+      badge: document.getElementById('ffBadge').value.trim() || null,
+      public: document.getElementById('ffPublic').value.trim(),
+      objectifs: document.getElementById('ffObjectifs').value.split('\n').map(s => s.trim()).filter(Boolean),
+      programme: document.getElementById('ffProgramme').value.split('\n').map(s => s.trim()).filter(Boolean)
+    };
+    if(id){
+      await ETS_STORE.updateFormation(id, data);
+      const idx = allFormationsCache.findIndex(f => f.id === id);
+      if(idx !== -1) allFormationsCache[idx] = { ...allFormationsCache[idx], ...data };
+    } else {
+      const record = await ETS_STORE.addFormation(data);
+      allFormationsCache.unshift(record);
+    }
+    document.getElementById('formationFormPanel').style.display = 'none';
+    document.getElementById('formationForm').reset();
+    renderServices();
+  });
+
+  document.querySelector('[data-search="services"]').addEventListener('input', e => {
+    servicesQuery = e.target.value;
+    renderServices();
+  });
 
   function renderHBarChart(containerId, data){
     const max = Math.max(1, ...data.map(d => d.value));
@@ -451,13 +616,15 @@
   }
 
   async function loadDashboard(){
-    const [inscriptions, devis, contacts, newsletter] = await Promise.all([
-      ETS_STORE.getInscriptions(), ETS_STORE.getDevis(), ETS_STORE.getContacts(), ETS_STORE.getNewsletter()
+    const [inscriptions, devis, contacts, newsletter, formations] = await Promise.all([
+      ETS_STORE.getInscriptions(), ETS_STORE.getDevis(), ETS_STORE.getContacts(), ETS_STORE.getNewsletter(), ETS_STORE.getFormations()
     ]);
     state.inscriptions.raw = inscriptions;
     state.devis.raw = devis;
     state.contacts.raw = contacts;
     state.newsletter.raw = newsletter;
+    allFormationsCache = formations;
+    renderServices();
 
     document.getElementById('kpiInscriptions').textContent = inscriptions.length;
     const revenu = inscriptions.reduce((s,i) => s + (i.prix||0), 0);
@@ -475,7 +642,7 @@
       </div>`).join('') : '<p style="color:var(--gray-500);font-size:.88rem">Aucune donnée pour le moment.</p>';
 
     renderVBarChart('chartDaily', buildDailyCounts(inscriptions, 14));
-    renderHBarChart('chartPoles', buildPoleCounts(inscriptions));
+    renderHBarChart('chartPoles', buildPoleCounts(inscriptions, formations));
 
     renderAll();
 
@@ -484,7 +651,7 @@
     });
   }
 
-  document.querySelectorAll('[data-search]').forEach(input => {
+  document.querySelectorAll('[data-search]:not([data-search="services"])').forEach(input => {
     input.addEventListener('input', () => {
       const key = input.dataset.search;
       state[key].query = input.value;

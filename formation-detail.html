@@ -163,60 +163,64 @@
 <script src="assets/js/formations-data.js"></script>
 <script src="assets/js/main.js"></script>
 <script>
-  const params = new URLSearchParams(location.search);
-  const f = getFormationById(params.get('id')) || FORMATIONS[0];
+  (async () => {
+    const params = new URLSearchParams(location.search);
+    const allFormations = await ETS_STORE.getFormations();
+    const f = allFormations.find(x => x.id === params.get('id')) || allFormations[0];
+    if(!f) return;
 
-  document.getElementById('pageTitle').textContent = f.titre + ' — ETS';
-  document.getElementById('crumbTitre').textContent = f.titre;
-  document.getElementById('titre').textContent = f.titre;
-  document.getElementById('resume').textContent = f.resume;
-  document.getElementById('objectifs').innerHTML = f.objectifs.map(o => `<li>${o}</li>`).join('');
-  document.getElementById('programme').innerHTML = f.programme.map((p,i) => `<li>Module ${i+1} — ${p}</li>`).join('');
-  document.getElementById('duree').textContent = f.duree;
-  document.getElementById('mode').textContent = f.mode;
-  document.getElementById('public').textContent = f.public;
-  document.getElementById('pole').textContent = f.poleLabel;
-  document.getElementById('prix').textContent = formatPrix(f.prix);
+    document.getElementById('pageTitle').textContent = f.titre + ' — ETS';
+    document.getElementById('crumbTitre').textContent = f.titre;
+    document.getElementById('titre').textContent = f.titre;
+    document.getElementById('resume').textContent = f.resume;
+    document.getElementById('objectifs').innerHTML = (f.objectifs||[]).map(o => `<li>${o}</li>`).join('');
+    document.getElementById('programme').innerHTML = (f.programme||[]).map((p,i) => `<li>Module ${i+1} — ${p}</li>`).join('');
+    document.getElementById('duree').textContent = f.duree;
+    document.getElementById('mode').textContent = f.mode;
+    document.getElementById('public').textContent = f.public;
+    document.getElementById('pole').textContent = f.poleLabel;
+    document.getElementById('prix').textContent = formatPrix(f.prix);
 
-  document.querySelectorAll('[data-wa]').forEach(el => {
-    el.setAttribute('data-wa-msg', `Bonjour ETS, je souhaite m'inscrire à la formation "${f.titre}".`);
-  });
-
-  const related = FORMATIONS.filter(x => x.pole === f.pole && x.id !== f.id).slice(0,3);
-  document.getElementById('related').innerHTML = (related.length ? related : FORMATIONS.filter(x=>x.id!==f.id).slice(0,3)).map(r => `
-    <a href="formation-detail.html?id=${r.id}" class="formation-card">
-      <div class="formation-thumb">${r.icon}</div>
-      <div class="formation-body">
-        <div class="formation-tag">${r.poleLabel}</div>
-        <h3>${r.titre}</h3>
-        <p>${r.resume}</p>
-        <div class="formation-meta">
-          <div class="formation-price">${formatPrix(r.prix)}</div>
-          <span class="btn btn-navy btn-sm">Voir</span>
-        </div>
-      </div>
-    </a>`).join('');
-
-  document.getElementById('inscriptionForm').addEventListener('submit', async function(e){
-    e.preventDefault();
-    const submitBtn = this.querySelector('button[type=submit]');
-    submitBtn.disabled = true;
-    const fd = new FormData(this);
-    const record = await ETS_STORE.addInscription({
-      formationId: f.id,
-      formationTitre: f.titre,
-      prix: f.prix,
-      nom: fd.get('nom'),
-      email: fd.get('email'),
-      telephone: fd.get('telephone'),
-      entreprise: fd.get('entreprise'),
-      message: fd.get('message')
+    document.querySelectorAll('[data-wa]').forEach(el => {
+      el.href = waLink(`Bonjour ETS, je souhaite m'inscrire à la formation "${f.titre}".`);
     });
-    document.getElementById('successWaLink').href = waLink(`Bonjour ETS, je viens de m'inscrire à "${f.titre}" (réf. ${record.id}). Merci de me recontacter.`);
-    document.getElementById('successAlert').classList.add('show');
-    this.reset();
-    this.style.display = 'none';
-  });
+
+    const related = allFormations.filter(x => x.pole === f.pole && x.id !== f.id).slice(0,3);
+    document.getElementById('related').innerHTML = (related.length ? related : allFormations.filter(x=>x.id!==f.id).slice(0,3)).map(r => `
+      <a href="formation-detail.html?id=${r.id}" class="formation-card">
+        <div class="formation-thumb">${r.icon}</div>
+        <div class="formation-body">
+          <div class="formation-tag">${r.poleLabel}</div>
+          <h3>${r.titre}</h3>
+          <p>${r.resume}</p>
+          <div class="formation-meta">
+            <div class="formation-price">${formatPrix(r.prix)}</div>
+            <span class="btn btn-navy btn-sm">Voir</span>
+          </div>
+        </div>
+      </a>`).join('');
+
+    document.getElementById('inscriptionForm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      const submitBtn = this.querySelector('button[type=submit]');
+      submitBtn.disabled = true;
+      const fd = new FormData(this);
+      const record = await ETS_STORE.addInscription({
+        formationId: f.id,
+        formationTitre: f.titre,
+        prix: f.prix,
+        nom: fd.get('nom'),
+        email: fd.get('email'),
+        telephone: fd.get('telephone'),
+        entreprise: fd.get('entreprise'),
+        message: fd.get('message')
+      });
+      document.getElementById('successWaLink').href = waLink(`Bonjour ETS, je viens de m'inscrire à "${f.titre}" (réf. ${record.id}). Merci de me recontacter.`);
+      document.getElementById('successAlert').classList.add('show');
+      this.reset();
+      this.style.display = 'none';
+    });
+  })();
 </script>
 </body>
 </html>
